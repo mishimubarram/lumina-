@@ -1,0 +1,7 @@
+{
+  "name": "Lumina: AI Style & Beauty Hub",
+  "description": "Your all-in-one AI consultant for fashion styling, skin analysis, and personalized beauty recommendations.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

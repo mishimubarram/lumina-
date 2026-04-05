@@ -1,0 +1,9 @@
+{
+  "apiKey": "MISSING_CONFIG",
+  "authDomain": "MISSING_CONFIG",
+  "projectId": "MISSING_CONFIG",
+  "storageBucket": "MISSING_CONFIG",
+  "messagingSenderId": "MISSING_CONFIG",
+  "appId": "MISSING_CONFIG",
+  "firestoreDatabaseId": "(default)"
+}

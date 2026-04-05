@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: userId (auth.uid)
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required)
+    //   - displayName: string
+    //   - photoURL: string
+    //   - createdAt: timestamp
+    //
+    // Collection: outfits
+    // Document ID: auto-generated
+    // Fields:
+    //   - userId: string (required)
+    //   - itemId: string
+    //   - type: string (required, enum: Casual, Business, Night Out)
+    //   - description: string (required)
+    //   - imageUrl: string
+    //   - jewelrySuggestions: string
+    //   - createdAt: timestamp
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid == request.auth.uid &&
+             isValidEmail(data.email);
+    }
+
+    function isValidOutfit(data) {
+      return data.keys().hasAll(['userId', 'type', 'description']) &&
+             data.userId == request.auth.uid &&
+             data.type in ['Casual', 'Business', 'Night Out'];
+    }
+
+    function isValidSkinAnalysis(data) {
+      return data.keys().hasAll(['userId', 'type', 'concerns', 'solutions']) &&
+             data.userId == request.auth.uid;
+    }
+
+    function isValidPartnerProduct(data) {
+      return data.keys().hasAll(['companyName', 'productName', 'promotionFee', 'partnerId']) &&
+             data.partnerId == request.auth.uid &&
+             data.promotionFee is number && data.promotionFee >= 0;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+
+    match /partnerProducts/{productId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidPartnerProduct(request.resource.data);
+      allow update, delete: if isAuthenticated() && resource.data.partnerId == request.auth.uid;
+    }
+
+    match /outfits/{outfitId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidOutfit(request.resource.data);
+      allow update: if isAuthenticated() && isDocOwner() && isValidOutfit(request.resource.data);
+      allow delete: if isAuthenticated() && isDocOwner();
+    }
+
+    match /skinAnalyses/{analysisId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidSkinAnalysis(request.resource.data);
+      allow delete: if isAuthenticated() && isDocOwner();
+    }
+  }
+}

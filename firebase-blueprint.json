@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string", "format": "uri" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "isPro": { "type": "boolean" },
+        "credits": { "type": "integer" }
+      },
+      "required": ["uid", "email"]
+    },
+    "PartnerProduct": {
+      "title": "Partner Product",
+      "description": "A product added by a partner company for promotion",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string" },
+        "companyDescription": { "type": "string" },
+        "productName": { "type": "string" },
+        "productDescription": { "type": "string" },
+        "price": { "type": "number" },
+        "promotionFee": { "type": "number" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "category": { "type": "string", "enum": ["Fashion", "Beauty", "Jewelry"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "partnerId": { "type": "string" }
+      },
+      "required": ["companyName", "productName", "promotionFee", "partnerId"]
+    },
+    "Outfit": {
+      "title": "Outfit",
+      "description": "A generated outfit suggestion",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "itemId": { "type": "string" },
+        "type": { "type": "string", "enum": ["Casual", "Business", "Night Out"] },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "jewelrySuggestions": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "description"]
+    },
+    "SkinAnalysis": {
+      "title": "Skin Analysis",
+      "description": "A generated skin health report",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "concerns": { "type": "array", "items": { "type": "string" } },
+        "solutions": { "type": "array", "items": { "type": "string" } },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "concerns", "solutions"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User documents"
+    },
+    "/outfits/{outfitId}": {
+      "schema": "Outfit",
+      "description": "Generated outfits"
+    },
+    "/skinAnalyses/{analysisId}": {
+      "schema": "SkinAnalysis",
+      "description": "Skin analysis reports"
+    }
+  }
+}
